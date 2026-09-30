@@ -9,7 +9,6 @@ export type Project = {
     position: [number, number, number];
     rotation: [number, number, number];
     size: [number, number];
-    accent: string;
   };
   
   export const projects: Project[] = [
@@ -25,7 +24,6 @@ export type Project = {
       position: [-6, 2, -9.9],
       rotation: [0, 0, 0],
       size: [3, 2],
-      accent: "#7c3aed",
     },
     {
       id: "p2",
@@ -39,7 +37,7 @@ export type Project = {
       position: [0, 2, -9.9],
       rotation: [0, 0, 0],
       size: [3, 2],
-      accent: "#06b6d4",
+
     },
     {
       id: "p3",
@@ -53,7 +51,6 @@ export type Project = {
       position: [6, 2, -9.9],
       rotation: [0, 0, 0],
       size: [3, 2],
-      accent: "#f59e0b",
     },
     {
       id: "p4",
@@ -67,7 +64,6 @@ export type Project = {
       position: [-9.9, 2, 0],
       rotation: [0, Math.PI / 2, 0],
       size: [3, 2],
-      accent: "#ec4899",
     },
     {
       id: "p5",
@@ -81,6 +77,5 @@ export type Project = {
       position: [9.9, 2, 0],
       rotation: [0, -Math.PI / 2, 0],
       size: [3, 2],
-      accent: "#10b981",
     },
   ];

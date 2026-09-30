@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Georgia", "Times New Roman", serif;
+  --font-serif: "Iowan Old Style", "Palatino", "Georgia", serif;
+  --font-mono: "Berkeley Mono", "JetBrains Mono", ui-monospace, monospace;
 }
 
 html,
@@ -9,8 +10,10 @@ body {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background: #000;
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: #1c1c1a;
+  color: #ddd6c4;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 canvas {
@@ -18,9 +21,23 @@ canvas {
   touch-action: none;
 }
 
+.font-serif {
+  font-family: "Iowan Old Style", "Palatino", "Georgia", serif;
+}
+
+.mono-label {
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
 kbd {
   font-family: ui-monospace, monospace;
-  font-size: 0.85em;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
 }
 
 @keyframes fadeIn {

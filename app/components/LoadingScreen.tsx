@@ -18,23 +18,25 @@ export function LoadingScreen() {
 
   return (
     <div
-      className={`fixed inset-0 z-60 flex flex-col items-center justify-center bg-linear-to-b from-[#0a0610] to-[#1a0f24] transition-opacity duration-700 ${
+      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#f5f1e8] transition-opacity duration-700 ${
         progress === 100 ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      <h1 className="text-5xl font-serif text-amber-200 mb-2 tracking-[0.35em]">
-        THE GALLERY
-      </h1>
-      <p className="text-amber-300/50 text-xs tracking-widest uppercase mb-10">
-        A walkable portfolio
+      <p className="text-[10px] tracking-[0.35em] uppercase text-[#1a1a1a]/50 mb-6">
+        Khadar Hashi
       </p>
-      <div className="w-72 h-0.75 bg-amber-300/20 rounded-full overflow-hidden">
+      <h1 className="text-4xl font-serif font-light text-[#0f0f0f] mb-8 tracking-tight">
+        The Gallery
+      </h1>
+
+      <div className="w-56 h-px bg-[#1a1a1a]/15 overflow-hidden">
         <div
-          className="h-full bg-linear-to-r from-amber-300 to-amber-100 transition-all duration-300"
+          className="h-full bg-[#0f0f0f] transition-all duration-300"
           style={{ width: `${progress}%` }}
         />
       </div>
-      <p className="mt-4 text-amber-200/60 text-sm tracking-wider tabular-nums">
+
+      <p className="mt-6 text-[#1a1a1a]/40 text-[10px] tabular-nums tracking-[0.3em] uppercase">
         {Math.round(progress)}%
       </p>
     </div>

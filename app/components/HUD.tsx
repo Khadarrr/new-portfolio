@@ -45,44 +45,52 @@ export function HUD() {
   if (locked || paused || selected) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="text-center text-amber-100 max-w-lg p-8">
-        <h1 className="text-6xl font-serif mb-3 text-amber-200 drop-shadow-[0_0_20px_rgba(252,211,77,0.35)]">
-          WELCOME
-        </h1>
-        <p className="text-amber-300/70 text-sm tracking-widest uppercase mb-8">
-          TO my walkable portfolio
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#f5f1e8]/95">
+      <div className="text-center max-w-md px-8">
+        <p className="text-[10px] tracking-[0.35em] uppercase text-[#1a1a1a]/50 mb-8">
+          Khadar Hashi · Portfolio · 2026
         </p>
-        <div className="text-neutral-300 mb-8 leading-relaxed space-y-2">
-          <p>
-            <kbd className="px-2 py-0.5 bg-neutral-800 rounded text-xs">WASD</kbd>{" "}
-            to move ·{" "}
-            <kbd className="px-2 py-0.5 bg-neutral-800 rounded text-xs">Mouse</kbd>{" "}
-            to look
-          </p>
-          <p>
-            <kbd className="px-2 py-0.5 bg-neutral-800 rounded text-xs">Shift</kbd>{" "}
-            to run ·{" "}
-            <kbd className="px-2 py-0.5 bg-neutral-800 rounded text-xs">Esc</kbd>{" "}
-            to pause
-          </p>
+
+        <h1 className="text-5xl font-serif font-light mb-6 text-[#0f0f0f] tracking-tight">
+          The Gallery
+        </h1>
+
+        <div className="w-8 h-px bg-[#1a1a1a]/30 mx-auto mb-8" />
+
+        <p className="text-[#1a1a1a]/70 text-sm leading-relaxed mb-10 max-w-xs mx-auto font-light">
+          A walkable collection of work. Move through the space, approach any
+          piece, and click to open the project.
+        </p>
+
+        <div className="flex items-center justify-center gap-5 text-[10px] text-[#1a1a1a]/50 uppercase tracking-[0.2em] mb-10">
+          <span>
+            <kbd className="px-1.5 py-0.5 border border-[#1a1a1a]/20 rounded-sm">WASD</kbd>{" "}
+            Move
+          </span>
+          <span>
+            <kbd className="px-1.5 py-0.5 border border-[#1a1a1a]/20 rounded-sm">Mouse</kbd>{" "}
+            Look
+          </span>
+          <span>
+            <kbd className="px-1.5 py-0.5 border border-[#1a1a1a]/20 rounded-sm">Esc</kbd>{" "}
+            Pause
+          </span>
         </div>
+
         <button
           type="button"
           onClick={enter}
-          className="px-8 py-3 rounded-full bg-amber-300 text-black font-semibold hover:bg-amber-200 transition shadow-[0_0_25px_rgba(252,211,77,0.4)]"
+          className="px-10 py-3.5 bg-[#0f0f0f] text-[#f5f1e8] text-xs tracking-[0.25em] uppercase hover:bg-[#1a1a1a] transition"
         >
-          {hasEntered ? "Resume" : "Click to Enter"}
+          {hasEntered ? "Resume" : "Enter"}
         </button>
-        <p className="mt-6 text-xs text-neutral-500">
-          Walk up to a painting and click it to view the project
-        </p>
+
         <button
           type="button"
           onClick={toggleAudio}
-          className="mt-6 text-xs text-amber-300/60 hover:text-amber-200 transition"
+          className="block mx-auto mt-8 text-[10px] text-[#1a1a1a]/40 hover:text-[#1a1a1a]/70 tracking-[0.25em] uppercase transition"
         >
-          Sound: {audioEnabled ? "ON 🔊" : "OFF 🔇"}
+          Sound · {audioEnabled ? "On" : "Off"}
         </button>
       </div>
     </div>

@@ -7,23 +7,16 @@ import * as THREE from "three";
 import { Project } from "../data/projects";
 import { useMuseumStore } from "../stores/useMuseumStore";
 
-/* ------------------------------------------------------------------ */
-/*  Direct texture loader                                              */
-/* ------------------------------------------------------------------ */
-function useImageTexture(
-  url: string,
-  fallbackColor: string,
-  title: string
-): THREE.Texture {
+function useImageTexture(url: string, title: string): THREE.Texture {
   const [texture, setTexture] = useState<THREE.Texture>(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
     canvas.height = 340;
     const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = fallbackColor;
+    ctx.fillStyle = "#e8e2d4";
     ctx.fillRect(0, 0, 512, 340);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 32px Georgia, serif";
+    ctx.fillStyle = "#1a1a1a";
+    ctx.font = "300 24px Georgia, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(title, 256, 170);
@@ -35,7 +28,6 @@ function useImageTexture(
   useEffect(() => {
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-
     loader.load(
       url,
       (loaded) => {
@@ -46,11 +38,8 @@ function useImageTexture(
         setTexture(loaded);
       },
       undefined,
-      (err) => {
-        console.warn("[Painting] failed to load:", url, err);
-      }
+      () => {}
     );
-
     return () => {
       cancelled = true;
     };
@@ -59,16 +48,9 @@ function useImageTexture(
   return texture;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Painting with small title plaque above                             */
-/* ------------------------------------------------------------------ */
 export function Painting({ project }: { project: Project }) {
   const [hovered, setHovered] = useState(false);
-  const texture = useImageTexture(
-    project.image,
-    project.accent,
-    project.title
-  );
+  const texture = useImageTexture(project.image, project.title);
 
   const setHoveredId = useMuseumStore((s) => s.setHovered);
   const setSelected = useMuseumStore((s) => s.setSelected);
@@ -78,39 +60,25 @@ export function Painting({ project }: { project: Project }) {
 
   return (
     <group position={project.position} rotation={project.rotation}>
-      {/* Outer wood frame */}
-      <mesh position={[0, 0, -0.08]} castShadow>
-        <boxGeometry args={[w + 0.6, h + 0.6, 0.14]} />
+      {/* Frame */}
+      <mesh position={[0, 0, -0.05]} castShadow>
+        <boxGeometry args={[w + 0.4, h + 0.4, 0.08]} />
         <meshStandardMaterial
-          color="#4a3520"
-          roughness={0.6}
-          metalness={0.05}
+          color="#0f0f0f"
+          roughness={0.7}
+          metalness={0.1}
         />
       </mesh>
 
-      {/* Gold inner frame */}
-      <mesh position={[0, 0, -0.03]}>
-        <boxGeometry args={[w + 0.32, h + 0.32, 0.06]} />
-        <meshStandardMaterial
-          color="#c9a86a"
-          roughness={0.35}
-          metalness={0.8}
-        />
+      {/* Matte border (between frame and image) */}
+      <mesh position={[0, 0, 0.001]}>
+        <planeGeometry args={[w + 0.24, h + 0.24]} />
+        <meshStandardMaterial color="#f5f1e8" roughness={0.95} />
       </mesh>
 
-      {/* Off-white mat */}
-      <mesh position={[0, 0, 0.008]}>
-        <planeGeometry args={[w + 0.16, h + 0.16]} />
-        <meshStandardMaterial
-          color="#fbf8f0"
-          roughness={0.95}
-          metalness={0.0}
-        />
-      </mesh>
-
-      {/* Artwork */}
+      {/* Artwork — slightly brighter emissive so it "glows" under the light */}
       <mesh
-        position={[0, 0, 0.02]}
+        position={[0, 0, 0.008]}
         onPointerOver={(e: ThreeEvent<PointerEvent>) => {
           e.stopPropagation();
           if (!locked) return;
@@ -134,60 +102,59 @@ export function Painting({ project }: { project: Project }) {
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
 
-      {/* Hover accent glow */}
-      {hovered && (
-        <pointLight
-          position={[0, 0, 1.5]}
-          intensity={4}
-          distance={5}
-          decay={2}
-          color={project.accent}
-        />
-      )}
+      {/* Hover ring — subtle blood-red frame that appears on hover */}
+      {/* Hover — thin blood-red outline hugging the frame edge */}
+{hovered && (
+  <lineSegments position={[0, 0, 0.03]}>
+    <edgesGeometry
+      args={[new THREE.PlaneGeometry(w + 0.42, h + 0.42)]}
+    />
+    <lineBasicMaterial color="#8b1e1e" linewidth={2} />
+  </lineSegments>
+)}  
 
-      {/* Small plaque — right above the painting */}
-      <group position={[0, h / 2 + 0.55, 0.08]}>
+      {/* Wall label — plaque above the painting */}
+      <group position={[0, h / 2 + 0.45, 0.02]}>
+        {/* Plaque background — brighter cream, sits on the wall */}
         <mesh>
-          <planeGeometry args={[w * 0.55, 0.32]} />
+          <planeGeometry args={[0.55, 0.14]} />
           <meshStandardMaterial
-            color="#b8935a"
-            metalness={0.9}
-            roughness={0.28}
+            color="#f5f1e8"
+            roughness={0.8}
+            emissive="#f5f1e8"
+            emissiveIntensity={0.15}
           />
         </mesh>
 
-        <mesh position={[0, 0, 0.006]}>
-          <planeGeometry args={[w * 0.5, 0.26]} />
-          <meshStandardMaterial color="#1a1408" roughness={0.6} />
+        {/* Bronze hairline under the plaque */}
+        <mesh position={[0, -0.09, 0]}>
+          <planeGeometry args={[0.55, 0.008]} />
+          <meshBasicMaterial color="#8a6b3a" />
         </mesh>
 
+        {/* Title text — brighter, deeper contrast */}
         <Text
-          position={[0, 0, 0.012]}
-          fontSize={0.085}
-          color="#f0d896"
+          position={[0, 0.015, 0.005]}
+          fontSize={0.062}
+          color="#1a1a1a"
           anchorX="center"
           anchorY="middle"
-          maxWidth={w * 0.46}
+          maxWidth={0.48}
           textAlign="center"
-          letterSpacing={0.03}
-          outlineWidth={0.001}
-          outlineColor="#000000"
         >
           {project.title}
         </Text>
 
-        {hovered && (
-          <mesh position={[0, 0, 0.001]}>
-            <planeGeometry args={[w * 0.55, 0.32]} />
-            <meshBasicMaterial
-              color={project.accent}
-              transparent
-              opacity={0.25}
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
-        )}
+        {/* Year — small, muted */}
+        <Text
+          position={[0, -0.045, 0.005]}
+          fontSize={0.032}
+          color="#5c5546"
+          anchorX="center"
+          anchorY="middle"
+        >
+          {project.year}
+        </Text>
       </group>
     </group>
   );

@@ -14,9 +14,10 @@ import { PauseMenu } from "../app/components/PauseMenu";
 import { MobileControls } from "../app/components/MobileControls";
 import { AdaptiveDpr } from "@react-three/drei";
 
+
 export default function Home() {
   return (
-    <main className="w-screen h-screen overflow-hidden bg-black">
+    <main className="w-screen h-screen overflow-hidden bg-[#0f0f0f]">
       <LoadingScreen />
       <HUD />
       <Crosshair />
@@ -33,16 +34,16 @@ export default function Home() {
           antialias: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.35,
+          toneMappingExposure: 1.05,
           outputColorSpace: THREE.SRGBColorSpace,
         }}
         onCreated={({ gl, scene }) => {
           gl.shadowMap.enabled = true;
-          scene.background = new THREE.Color("#2a1e3a");
+          scene.background = new THREE.Color("#f5f1e8");
         }}
       >
-        <color attach="background" args={["#2a1e3a"]} />
-        <fogExp2 attach="fog" args={["#2a1e3a", 0.02]} />
+        <color attach="background" args={["#f5f1e8"]} />
+        <fogExp2 attach="fog" args={["#e8e2d4", 0.015]} />
 
         <Suspense fallback={null}>
           <Scene playerName="Khadar Hashi" />

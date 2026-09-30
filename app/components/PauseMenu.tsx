@@ -22,23 +22,27 @@ export function PauseMenu() {
   };
 
   return (
-    <div className="fixed inset-0 z-55 flex items-center justify-center bg-black/70 backdrop-blur-md">
-      <div className="text-center p-10 rounded-2xl border border-amber-300/30 bg-neutral-950/90 max-w-sm">
-        <h2 className="text-3xl font-serif text-amber-200 mb-8">Paused</h2>
-        <div className="space-y-3">
+    <div className="fixed inset-0 z-[55] flex items-center justify-center bg-[#f5f1e8]/95">
+      <div className="text-center px-8">
+        <p className="text-[10px] tracking-[0.35em] uppercase text-[#1a1a1a]/50 mb-6">
+          Paused
+        </p>
+        <div className="w-8 h-px bg-[#1a1a1a]/30 mx-auto mb-10" />
+
+        <div className="space-y-4">
           <button
             type="button"
             onClick={resume}
-            className="w-full px-6 py-3 rounded-full bg-amber-300 text-black font-semibold hover:bg-amber-200 transition"
+            className="block w-full px-10 py-3.5 bg-[#0f0f0f] text-[#f5f1e8] text-xs tracking-[0.25em] uppercase hover:bg-[#1a1a1a] transition"
           >
             Resume
           </button>
           <button
             type="button"
             onClick={toggleAudio}
-            className="w-full px-6 py-3 rounded-full border border-amber-300/30 text-amber-200 hover:bg-amber-300/10 transition"
+            className="block w-full text-[10px] text-[#1a1a1a]/40 hover:text-[#1a1a1a]/70 tracking-[0.25em] uppercase transition"
           >
-            Sound: {audioEnabled ? "ON" : "OFF"}
+            Sound · {audioEnabled ? "On" : "Off"}
           </button>
         </div>
       </div>

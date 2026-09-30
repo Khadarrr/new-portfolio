@@ -16,68 +16,70 @@ export function ArtworkModal() {
 
   return (
     <div
-      className="fixed inset-0 z-70 flex items-center justify-center bg-black/85 backdrop-blur-lg p-4 animate-[fadeIn_0.3s_ease-out]"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0f0f0f]/95 p-4 animate-[fadeIn_0.3s_ease-out]"
       onClick={close}
     >
       <div
-        className="relative max-w-5xl w-full rounded-2xl border border-amber-300/30 bg-linear-to-br from-neutral-950/95 to-[#1a0f24]/95 p-8"
+        className="relative max-w-4xl w-full bg-[#f5f1e8] p-10 md:p-14"
         onClick={(e) => e.stopPropagation()}
-        style={{ boxShadow: `0 0 80px -20px ${project.accent}80` }}
       >
         <button
           onClick={close}
-          className="absolute top-4 right-4 text-amber-200 hover:text-amber-100 text-2xl w-10 h-10 rounded-full hover:bg-white/10 transition"
+          className="absolute top-6 right-6 text-[#1a1a1a]/50 hover:text-[#1a1a1a] text-lg w-8 h-8 flex items-center justify-center"
           aria-label="Close"
         >
           ✕
         </button>
 
-        <div className="grid md:grid-cols-2 gap-8 items-center">
-          <div className="relative">
-            <div
-              className="absolute -inset-2 rounded-xl blur-2xl opacity-40"
-              style={{ background: project.accent }}
-            />
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="bg-[#0f0f0f] p-3">
             <img
               src={project.image}
               alt={project.title}
-              className="relative rounded-lg border-4 border-amber-900/60 shadow-2xl w-full"
+              className="w-full block"
             />
           </div>
+
           <div>
-            <p className="text-xs uppercase tracking-widest text-amber-300/70 mb-2">
+            <p className="text-[10px] tracking-[0.35em] uppercase text-[#1a1a1a]/50 mb-4">
               {project.year}
             </p>
-            <h2 className="text-4xl font-serif text-amber-100 mb-4">
+
+            <h2 className="text-3xl font-serif font-light text-[#0f0f0f] mb-6 tracking-tight">
               {project.title}
             </h2>
-            <p className="text-neutral-300 mb-6 leading-relaxed">
+
+            <div className="w-8 h-px bg-[#1a1a1a]/30 mb-8" />
+
+            <p className="text-[#1a1a1a]/75 text-sm leading-loose mb-8 font-light">
               {project.description}
             </p>
-            <div className="flex flex-wrap gap-2 mb-8">
+
+            <div className="flex flex-wrap gap-x-4 gap-y-2 mb-10">
               {project.tech.map((t) => (
                 <span
                   key={t}
-                  className="text-xs px-3 py-1 rounded-full bg-amber-300/10 text-amber-200 border border-amber-300/30"
+                  className="text-[10px] tracking-[0.2em] uppercase text-[#1a1a1a]/60"
                 >
                   {t}
                 </span>
               ))}
             </div>
-            <div className="flex gap-3">
+
+            <div className="flex gap-4">
               <a
                 href={project.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block px-6 py-3 rounded-full bg-amber-300 text-black font-semibold hover:bg-amber-200 transition"
+                className="inline-block px-8 py-3 bg-[#0f0f0f] text-[#f5f1e8] text-xs tracking-[0.25em] uppercase hover:bg-[#1a1a1a] transition"
               >
-                View Project →
+                Open →
               </a>
               <button
                 onClick={close}
-                className="px-6 py-3 rounded-full border border-amber-300/30 text-amber-200 hover:bg-amber-300/10 transition"
+                className="px-8 py-3 text-xs tracking-[0.25em] uppercase text-[#1a1a1a]/50 hover:text-[#1a1a1a] transition"
               >
-                Back to Gallery
+                Close
               </button>
             </div>
           </div>
