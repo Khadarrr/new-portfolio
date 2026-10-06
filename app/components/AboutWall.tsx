@@ -48,8 +48,8 @@ type AboutWallProps = {
 export function AboutWall({
   name = "Khadar Hashi",
   role = "Developer · Designer",
-  bio = "I build interactive experiences for the web — places you can walk through, feel, and remember. Currently working across 3D, AI, and design systems.",
-  location = "Oslo · Available for work",
+  bio = "I build interactive experiences for the web. Currently working across 3D, AI, and design systems.",
+  location = "Oslo, Norway",
   portraitUrl = "../projects/portrait.jpg",
 }: AboutWallProps) {
   const texture = usePortraitTexture(portraitUrl);

@@ -18,7 +18,7 @@ export function LoadingScreen() {
 
   return (
     <div
-      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#f5f1e8] transition-opacity duration-700 ${
+      className={`fixed inset-0 z-60 flex flex-col items-center justify-center bg-[#f5f1e8] transition-opacity duration-700 ${
         progress === 100 ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >

@@ -16,7 +16,7 @@ export function ArtworkModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0f0f0f]/95 p-4 animate-[fadeIn_0.3s_ease-out]"
+      className="fixed inset-0 z-70 flex items-center justify-center bg-[#0f0f0f]/95 p-4 animate-[fadeIn_0.3s_ease-out]"
       onClick={close}
     >
       <div
