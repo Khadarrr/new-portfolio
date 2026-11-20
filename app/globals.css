@@ -10,6 +10,7 @@ body {
   margin: 0;
   padding: 0;
   overflow: hidden;
+  min-height: 100%;
   background: #1c1c1a;
   color: #ddd6c4;
   font-family: ui-sans-serif, system-ui, sans-serif;
@@ -43,4 +44,58 @@ kbd {
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes enterRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes loadingLine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+
+::selection {
+  background: #c0a66a;
+  color: #171713;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #c0a66a;
+  outline-offset: 4px;
+}
+
+.enter-rise {
+  animation: enterRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.enter-rise-delay {
+  animation: enterRise 0.8s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.loading-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: #171713;
+  animation: loadingLine 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

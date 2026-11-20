@@ -22,7 +22,7 @@ export function Scene({ playerName = "YOUR NAME" }: { playerName?: string }) {
         role="Developer · Designer"
         bio="I build interactive experiences for the web — places you can walk through, feel, and remember. Currently working across 3D, AI, and design systems."
         location="Oslo · Available for work"
-        portraitUrl="../projects/portrait.jpg"
+        portraitUrl="/projects/portrait.jpg"
       />
       {projects.map((p) => (
         <Painting key={p.id} project={p} />

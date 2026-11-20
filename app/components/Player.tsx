@@ -1,10 +1,12 @@
 "use client";
 
+/* eslint-disable react-hooks/immutability */
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PointerLockControls } from "@react-three/drei";
 import * as THREE from "three";
 import { keys, useKeyboard } from "../hooks/useKeyboard";
+import { useTouchDevice } from "../hooks/useTouchDevice";
 import { useMuseumStore } from "../stores/useMuseumStore";
 
 const SPEED = 4.2;
@@ -13,12 +15,14 @@ const EYE_HEIGHT = 1.7;
 const SCULPTURE_RADIUS = 2.0;
 
 export function Player({ bounds = 9.2 }: { bounds?: number }) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
+  const isTouchDevice = useTouchDevice();
   const velocity = useRef(new THREE.Vector3());
   const bobT = useRef(0);
 
-  const locked = useMuseumStore((s) => s.locked);
   const paused = useMuseumStore((s) => s.paused);
+  const selected = useMuseumStore((s) => s.selected);
+  const hasEntered = useMuseumStore((s) => s.hasEntered);
 
   useKeyboard();
 
@@ -26,8 +30,68 @@ export function Player({ bounds = 9.2 }: { bounds?: number }) {
     camera.position.set(0, EYE_HEIGHT, 7);
   }, [camera]);
 
+  useEffect(() => {
+    const canvas = gl.domElement;
+    let previousTouch: { id: number; x: number; y: number } | null = null;
+
+    const onTouchStart = (event: TouchEvent) => {
+      const state = useMuseumStore.getState();
+      if (!isTouchDevice || !state.hasEntered || state.paused || state.selected) return;
+      const touch = event.changedTouches[0];
+      if (touch) previousTouch = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!previousTouch) return;
+      const touch = Array.from(event.touches).find(
+        (item) => item.identifier === previousTouch?.id
+      );
+      if (!touch) return;
+
+      const deltaX = touch.clientX - previousTouch.x;
+      const deltaY = touch.clientY - previousTouch.y;
+      previousTouch = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+      camera.rotation.order = "YXZ";
+      camera.rotation.y -= deltaX * 0.004;
+      camera.rotation.x = THREE.MathUtils.clamp(
+        camera.rotation.x - deltaY * 0.004,
+        -0.72,
+        0.72
+      );
+      event.preventDefault();
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (
+        previousTouch &&
+        Array.from(event.changedTouches).some(
+          (touch) => touch.identifier === previousTouch?.id
+        )
+      ) {
+        previousTouch = null;
+      }
+    };
+
+    canvas.addEventListener("touchstart", onTouchStart, { passive: true });
+    canvas.addEventListener("touchmove", onTouchMove, { passive: false });
+    canvas.addEventListener("touchend", onTouchEnd);
+    canvas.addEventListener("touchcancel", onTouchEnd);
+    return () => {
+      canvas.removeEventListener("touchstart", onTouchStart);
+      canvas.removeEventListener("touchmove", onTouchMove);
+      canvas.removeEventListener("touchend", onTouchEnd);
+      canvas.removeEventListener("touchcancel", onTouchEnd);
+      previousTouch = null;
+    };
+  }, [camera, gl, isTouchDevice]);
+
   useFrame((_, delta) => {
-    if (!locked || paused) return;
+    if (!hasEntered || paused || selected) {
+      velocity.current.set(0, 0, 0);
+      return;
+    }
+
+    const frameDelta = Math.min(delta, 0.05);
 
     const forward = new THREE.Vector3();
     camera.getWorldDirection(forward);
@@ -48,11 +112,11 @@ export function Player({ bounds = 9.2 }: { bounds?: number }) {
     const speed = SPEED * (running ? RUN_MULT : 1);
 
     if (dir.lengthSq() > 0) {
-      dir.normalize().multiplyScalar(speed * delta);
-      velocity.current.lerp(dir, 0.25);
-      bobT.current += delta * (running ? 16 : 11);
+      dir.normalize().multiplyScalar(speed * frameDelta);
+      velocity.current.lerp(dir, 1 - Math.exp(-12 * frameDelta));
+      bobT.current += frameDelta * (running ? 16 : 11);
     } else {
-      velocity.current.lerp(new THREE.Vector3(0, 0, 0), 0.2);
+      velocity.current.lerp(new THREE.Vector3(0, 0, 0), 1 - Math.exp(-10 * frameDelta));
     }
 
     camera.position.x += velocity.current.x;
@@ -74,10 +138,14 @@ export function Player({ bounds = 9.2 }: { bounds?: number }) {
   });
 
   return (
-    <PointerLockControls
-      makeDefault
-      minPolarAngle={Math.PI / 2.4}
-      maxPolarAngle={Math.PI / 1.85}
-    />
+    <>
+      {!isTouchDevice ? (
+        <PointerLockControls
+          makeDefault
+          minPolarAngle={Math.PI / 2.4}
+          maxPolarAngle={Math.PI / 1.85}
+        />
+      ) : null}
+    </>
   );
 }

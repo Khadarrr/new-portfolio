@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable react-hooks/immutability */
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -10,11 +11,16 @@ export function Dust({ count = 60 }: { count?: number }) {
   const { geo, speeds } = useMemo(() => {
     const positions = new Float32Array(count * 3);
     const speeds = new Float32Array(count);
+    let seed = 9182;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 18;
-      positions[i * 3 + 1] = Math.random() * 4.5 + 0.3;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 18;
-      speeds[i] = Math.random() * 0.015 + 0.003;
+      positions[i * 3] = (random() - 0.5) * 18;
+      positions[i * 3 + 1] = random() * 4.5 + 0.3;
+      positions[i * 3 + 2] = (random() - 0.5) * 18;
+      speeds[i] = random() * 0.015 + 0.003;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(positions, 3));

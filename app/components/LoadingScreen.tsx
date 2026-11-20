@@ -12,6 +12,10 @@ export function LoadingScreen() {
       const t = setTimeout(() => setDone(true), 400);
       return () => clearTimeout(t);
     }
+    if (progress === 0 && !active) {
+      const t = setTimeout(() => setDone(true), 2200);
+      return () => clearTimeout(t);
+    }
   }, [progress, active]);
 
   if (done) return null;
@@ -22,10 +26,10 @@ export function LoadingScreen() {
         progress === 100 ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      <p className="text-[10px] tracking-[0.35em] uppercase text-[#1a1a1a]/50 mb-6">
+      <p className="text-[10px] tracking-[0.35em] uppercase text-[#1a1a1a]/50 mb-6 enter-rise">
         Khadar Hashi
       </p>
-      <h1 className="text-4xl font-serif font-light text-[#0f0f0f] mb-8 tracking-tight">
+      <h1 className="text-4xl font-serif font-light text-[#0f0f0f] mb-8 tracking-tight enter-rise-delay">
         The Gallery
       </h1>
 

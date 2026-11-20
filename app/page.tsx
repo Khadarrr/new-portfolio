@@ -14,10 +14,9 @@ import { PauseMenu } from "../app/components/PauseMenu";
 import { MobileControls } from "../app/components/MobileControls";
 import { AdaptiveDpr } from "@react-three/drei";
 
-
 export default function Home() {
   return (
-    <main className="w-screen h-screen overflow-hidden bg-[#0f0f0f]">
+    <main className="w-screen h-[100dvh] overflow-hidden bg-[#0f0f0f]">
       <LoadingScreen />
       <HUD />
       <Crosshair />
@@ -29,16 +28,17 @@ export default function Home() {
       <Canvas
         camera={{ position: [0, 1.7, 7], fov: 72, near: 0.1, far: 60 }}
         shadows
-        dpr={[1, 1.25]}
+        dpr={[1, 2]}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.05,
+          toneMappingExposure: 1.12,
           outputColorSpace: THREE.SRGBColorSpace,
         }}
         onCreated={({ gl, scene }) => {
           gl.shadowMap.enabled = true;
+          gl.shadowMap.type = THREE.PCFShadowMap;
           scene.background = new THREE.Color("#f5f1e8");
         }}
       >
@@ -50,7 +50,7 @@ export default function Home() {
           <Effects />
         </Suspense>
 
-        <AdaptiveDpr pixelated />
+        <AdaptiveDpr pixelated={false} />
       </Canvas>
     </main>
   );

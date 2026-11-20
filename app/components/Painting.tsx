@@ -7,43 +7,57 @@ import * as THREE from "three";
 import { Project } from "../data/projects";
 import { useMuseumStore } from "../stores/useMuseumStore";
 
-function useImageTexture(url: string, title: string): THREE.Texture {
-  const [texture, setTexture] = useState<THREE.Texture>(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 340;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#e8e2d4";
-    ctx.fillRect(0, 0, 512, 340);
-    ctx.fillStyle = "#1a1a1a";
-    ctx.font = "300 24px Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(title, 256, 170);
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  });
+function createArtworkFallback(title: string): THREE.Texture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 680;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("Unable to create a canvas context for artwork fallback.");
+  }
+  context.fillStyle = "#e8e2d4";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#1a1a1a";
+  context.font = "300 48px Georgia, serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(title, canvas.width / 2, canvas.height / 2);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 
+function useImageTexture(url: string, title: string): THREE.Texture | null {
+  const [texture, setTexture] = useState<THREE.Texture | null>(() =>
+    typeof document === "undefined" ? null : createArtworkFallback(title)
+  );
   useEffect(() => {
     let cancelled = false;
+
     const loader = new THREE.TextureLoader();
     loader.load(
       url,
       (loaded) => {
         if (cancelled) return;
         loaded.colorSpace = THREE.SRGBColorSpace;
-        loaded.anisotropy = 8;
+        loaded.anisotropy = 16;
+        loaded.magFilter = THREE.LinearFilter;
+        loaded.minFilter = THREE.LinearMipmapLinearFilter;
+        loaded.generateMipmaps = true;
         loaded.needsUpdate = true;
         setTexture(loaded);
       },
       undefined,
-      () => {}
+      () => {
+        if (!cancelled) {
+          console.warn(`Unable to load artwork "${title}" from ${url}.`);
+        }
+      }
     );
     return () => {
       cancelled = true;
     };
-  }, [url]);
+  }, [url, title]);
 
   return texture;
 }
@@ -55,19 +69,39 @@ export function Painting({ project }: { project: Project }) {
   const setHoveredId = useMuseumStore((s) => s.setHovered);
   const setSelected = useMuseumStore((s) => s.setSelected);
   const locked = useMuseumStore((s) => s.locked);
+  const paused = useMuseumStore((s) => s.paused);
+  const hasEntered = useMuseumStore((s) => s.hasEntered);
 
   const [w, h] = project.size;
 
   return (
     <group position={project.position} rotation={project.rotation}>
-      {/* Frame */}
+      {/* Outer shadow and deep frame */}
+      <mesh position={[0, 0, -0.09]} castShadow>
+        <boxGeometry args={[w + 0.48, h + 0.48, 0.12]} />
+        <meshStandardMaterial
+          color="#090909"
+          roughness={0.64}
+          metalness={0.12}
+        />
+      </mesh>
       <mesh position={[0, 0, -0.05]} castShadow>
         <boxGeometry args={[w + 0.4, h + 0.4, 0.08]} />
         <meshStandardMaterial
-          color="#0f0f0f"
-          roughness={0.7}
-          metalness={0.1}
+          color="#171713"
+          roughness={0.44}
+          metalness={0.24}
         />
+      </mesh>
+
+      {/* Thin brass reveal around the frame */}
+      <mesh position={[0, h / 2 + 0.2, -0.005]}>
+        <boxGeometry args={[w + 0.44, 0.018, 0.025]} />
+        <meshStandardMaterial color="#75613e" roughness={0.38} metalness={0.7} />
+      </mesh>
+      <mesh position={[0, -h / 2 - 0.2, -0.005]}>
+        <boxGeometry args={[w + 0.44, 0.018, 0.025]} />
+        <meshStandardMaterial color="#75613e" roughness={0.38} metalness={0.7} />
       </mesh>
 
       {/* Matte border (between frame and image) */}
@@ -93,13 +127,13 @@ export function Painting({ project }: { project: Project }) {
         }}
         onClick={(e) => {
           e.stopPropagation();
-          if (!locked) return;
+          if (!hasEntered || paused) return;
           setSelected(project);
           document.exitPointerLock?.();
         }}
       >
         <planeGeometry args={[w, h]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
+        <meshBasicMaterial map={texture ?? undefined} toneMapped={false} />
       </mesh>
 
       {/* Hover ring — subtle blood-red frame that appears on hover */}

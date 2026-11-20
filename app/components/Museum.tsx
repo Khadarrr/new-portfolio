@@ -50,7 +50,7 @@ function Spot({
 }
 
 export function Museum() {
-  const floorTex = useSafeTexture("/textures/floor.jpg", FLOOR, 6);
+  const floorTex = useSafeTexture("/textures/floor.svg", FLOOR, 8);
 
   return (
     <group>
@@ -60,10 +60,36 @@ export function Museum() {
         <meshStandardMaterial
           map={floorTex ?? undefined}
           color={FLOOR}
-          roughness={0.35}
-          metalness={0.15}
+          roughness={0.28}
+          metalness={0.18}
         />
       </mesh>
+
+      {/* Stone-floor joints */}
+      {[-8, -4, 0, 4, 8].map((p) => (
+        <group key={p}>
+          <mesh position={[p, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.018, 20]} />
+            <meshStandardMaterial
+              color="#171713"
+              roughness={0.8}
+              metalness={0.05}
+              transparent
+              opacity={0.42}
+            />
+          </mesh>
+          <mesh position={[0, 0.012, p]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[20, 0.018]} />
+            <meshStandardMaterial
+              color="#171713"
+              roughness={0.8}
+              metalness={0.05}
+              transparent
+              opacity={0.42}
+            />
+          </mesh>
+        </group>
+      ))}
 
       {/* Bronze baseboard */}
       {(
@@ -91,8 +117,34 @@ export function Museum() {
       {/* Ceiling */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 5, 0]}>
         <planeGeometry args={[20, 20]} />
-        <meshStandardMaterial color={CEILING} roughness={0.95} />
+        <meshStandardMaterial
+          color={CEILING}
+          roughness={0.82}
+          metalness={0.08}
+        />
       </mesh>
+
+      {/* Coffered ceiling ribs */}
+      {[-6, -3, 0, 3, 6].map((p) => (
+        <group key={`ceiling-${p}`}>
+          <mesh position={[p, 4.965, 0]} castShadow>
+            <boxGeometry args={[0.035, 0.035, 20]} />
+            <meshStandardMaterial
+              color="#3a342a"
+              roughness={0.6}
+              metalness={0.25}
+            />
+          </mesh>
+          <mesh position={[0, 4.965, p]} castShadow>
+            <boxGeometry args={[20, 0.035, 0.035]} />
+            <meshStandardMaterial
+              color="#3a342a"
+              roughness={0.6}
+              metalness={0.25}
+            />
+          </mesh>
+        </group>
+      ))}
 
       {/* Walls */}
       <mesh position={[0, 2.5, -10]} receiveShadow>
@@ -111,6 +163,49 @@ export function Museum() {
         <planeGeometry args={[20, 5]} />
         <meshStandardMaterial color={CONCRETE_DARK} roughness={0.95} />
       </mesh>
+
+      {/* Wall panel details */}
+      {[-7.5, -2.5, 2.5, 7.5].map((x) => (
+        <mesh key={`back-pilaster-${x}`} position={[x, 2.5, -9.955]}>
+          <boxGeometry args={[0.028, 4.7, 0.025]} />
+          <meshStandardMaterial color="#403d35" roughness={0.72} metalness={0.04} />
+        </mesh>
+      ))}
+      {[-7.5, -2.5, 2.5, 7.5].map((x) => (
+        <mesh
+          key={`front-pilaster-${x}`}
+          position={[x, 2.5, 9.955]}
+          rotation={[0, Math.PI, 0]}
+        >
+          <boxGeometry args={[0.028, 4.7, 0.025]} />
+          <meshStandardMaterial color="#302e28" roughness={0.72} metalness={0.04} />
+        </mesh>
+      ))}
+      {[-7.5, -2.5, 2.5, 7.5].map((z) => (
+        <group key={`side-pilaster-${z}`}>
+          <mesh position={[-9.955, 2.5, z]} rotation={[0, Math.PI / 2, 0]}>
+            <boxGeometry args={[0.028, 4.7, 0.025]} />
+            <meshStandardMaterial color="#302e28" roughness={0.72} metalness={0.04} />
+          </mesh>
+          <mesh position={[9.955, 2.5, z]} rotation={[0, -Math.PI / 2, 0]}>
+            <boxGeometry args={[0.028, 4.7, 0.025]} />
+            <meshStandardMaterial color="#302e28" roughness={0.72} metalness={0.04} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Dado rail and upper wall shadow line */}
+      {([
+        { position: [0, 0.72, -9.94] as [number, number, number], size: [20, 0.018, 0.025] as [number, number, number] },
+        { position: [0, 0.72, 9.94] as [number, number, number], size: [20, 0.018, 0.025] as [number, number, number] },
+        { position: [-9.94, 0.72, 0] as [number, number, number], size: [0.025, 0.018, 20] as [number, number, number] },
+        { position: [9.94, 0.72, 0] as [number, number, number], size: [0.025, 0.018, 20] as [number, number, number] },
+      ]).map((rail, i) => (
+        <mesh key={`dado-${i}`} position={rail.position}>
+          <boxGeometry args={rail.size} />
+          <meshStandardMaterial color="#71624a" roughness={0.48} metalness={0.35} />
+        </mesh>
+      ))}
 
       {/* ============ LIGHTING ============ */}
 

@@ -12,22 +12,36 @@ function usePortraitTexture(url: string): THREE.Texture | null {
 
   useEffect(() => {
     let cancelled = false;
+    let portrait: THREE.Texture | null = null;
     const loader = new THREE.TextureLoader();
 
     loader.load(
       url,
       (loaded) => {
-        if (cancelled) return;
+        if (cancelled) {
+          loaded.dispose();
+          return;
+        }
         loaded.colorSpace = THREE.SRGBColorSpace;
-        loaded.anisotropy = 8;
+        loaded.anisotropy = 16;
+        loaded.magFilter = THREE.LinearFilter;
+        loaded.minFilter = THREE.LinearMipmapLinearFilter;
+        loaded.generateMipmaps = true;
+        loaded.needsUpdate = true;
+        portrait = loaded;
         setTexture(loaded);
       },
       undefined,
-      () => {}
+      () => {
+        if (!cancelled) {
+          console.warn(`Unable to load portrait image from ${url}.`);
+        }
+      }
     );
 
     return () => {
       cancelled = true;
+      portrait?.dispose();
     };
   }, [url]);
 
@@ -50,7 +64,7 @@ export function AboutWall({
   role = "Developer · Designer",
   bio = "I build interactive experiences for the web. Currently working across 3D, AI, and design systems.",
   location = "Oslo, Norway",
-  portraitUrl = "../projects/portrait.jpg",
+  portraitUrl = "/projects/portrait.jpg",
 }: AboutWallProps) {
   const texture = usePortraitTexture(portraitUrl);
 
@@ -64,46 +78,58 @@ export function AboutWall({
       {/*  PORTRAIT — FLOATING SHADOW-BOX FRAME                        */}
       {/* ============================================================ */}
       <group position={[-3.2, 0, 0]}>
+        {/* Deep shadow cast behind the exhibit */}
+        <mesh position={[0.08, -0.08, -0.12]}>
+          <planeGeometry args={[2.54, 2.94]} />
+          <meshBasicMaterial color="#090909" transparent opacity={0.48} />
+        </mesh>
+
         {/* --- Four hairline bronze bars forming the frame --- */}
 
         {/* Top bar */}
-        <mesh position={[0, 1.32, 0]}>
-          <boxGeometry args={[2.28, 0.02, 0.06]} />
+        <mesh position={[0, 1.36, 0]} castShadow>
+          <boxGeometry args={[2.42, 0.055, 0.075]} />
           <meshStandardMaterial
-            color="#8a6b3a"
-            metalness={0.65}
-            roughness={0.4}
+            color="#80683f"
+            metalness={0.72}
+            roughness={0.28}
           />
         </mesh>
 
         {/* Bottom bar */}
-        <mesh position={[0, -1.32, 0]}>
-          <boxGeometry args={[2.28, 0.02, 0.06]} />
+        <mesh position={[0, -1.36, 0]} castShadow>
+          <boxGeometry args={[2.42, 0.055, 0.075]} />
           <meshStandardMaterial
-            color="#8a6b3a"
-            metalness={0.65}
-            roughness={0.4}
+            color="#80683f"
+            metalness={0.72}
+            roughness={0.28}
           />
         </mesh>
 
         {/* Left bar */}
-        <mesh position={[-1.14, 0, 0]}>
-          <boxGeometry args={[0.02, 2.66, 0.06]} />
+        <mesh position={[-1.19, 0, 0]} castShadow>
+          <boxGeometry args={[0.055, 2.78, 0.075]} />
           <meshStandardMaterial
-            color="#8a6b3a"
-            metalness={0.65}
-            roughness={0.4}
+            color="#80683f"
+            metalness={0.72}
+            roughness={0.28}
           />
         </mesh>
 
         {/* Right bar */}
-        <mesh position={[1.14, 0, 0]}>
-          <boxGeometry args={[0.02, 2.66, 0.06]} />
+        <mesh position={[1.19, 0, 0]} castShadow>
+          <boxGeometry args={[0.055, 2.78, 0.075]} />
           <meshStandardMaterial
-            color="#8a6b3a"
-            metalness={0.65}
-            roughness={0.4}
+            color="#80683f"
+            metalness={0.72}
+            roughness={0.28}
           />
+        </mesh>
+
+        {/* Inner dark reveal */}
+        <mesh position={[0, 0, -0.01]}>
+          <planeGeometry args={[2.3, 2.68]} />
+          <meshStandardMaterial color="#171713" roughness={0.62} metalness={0.12} />
         </mesh>
 
         {/* --- Cream mat behind the portrait --- */}
@@ -119,13 +145,17 @@ export function AboutWall({
         {/* --- Portrait --- */}
         {texture ? (
           <mesh position={[0, 0, 0.01]} renderOrder={1}>
-            <planeGeometry args={[1.9, 2.5]} />
-            <meshBasicMaterial map={texture} toneMapped={false} />
+            <planeGeometry args={[2.02, 2.56]} />
+            <meshBasicMaterial
+              map={texture}
+              toneMapped={false}
+              color="#fffaf0"
+            />
           </mesh>
         ) : (
           <mesh position={[0, 0, 0.01]}>
-            <planeGeometry args={[1.9, 2.5]} />
-            <meshStandardMaterial color="#26241f" />
+            <planeGeometry args={[2.02, 2.56]} />
+            <meshStandardMaterial color="#26241f" roughness={0.88} />
           </mesh>
         )}
 
@@ -160,16 +190,16 @@ export function AboutWall({
       {/* ============================================================ */}
       <group position={[-3.2, -1.9, 0.02]}>
         {/* Bronze rule */}
-        <mesh position={[-0.85, 0, 0]}>
-          <planeGeometry args={[0.02, 0.24]} />
+        <mesh position={[-0.94, 0, 0]}>
+          <planeGeometry args={[0.022, 0.28]} />
           <meshBasicMaterial color="#8a6b3a" />
         </mesh>
 
         {/* Name */}
         <Text
-          position={[-0.75, 0.06, 0]}
-          fontSize={0.11}
-          color="#ddd6c4"
+          position={[-0.82, 0.075, 0]}
+          fontSize={0.13}
+          color="#f0eadb"
           anchorX="left"
           anchorY="middle"
         >
@@ -178,12 +208,12 @@ export function AboutWall({
 
         {/* Role */}
         <Text
-          position={[-0.75, -0.06, 0]}
-          fontSize={0.05}
-          color="#8a6b3a"
+          position={[-0.82, -0.065, 0]}
+          fontSize={0.055}
+          color="#b69a62"
           anchorX="left"
           anchorY="middle"
-          letterSpacing={0.08}
+          letterSpacing={0.12}
         >
           {role.toUpperCase()}
         </Text>
@@ -194,28 +224,28 @@ export function AboutWall({
       {/* ============================================================ */}
       <group position={[3.2, 0, 0.02]}>
         {/* Bronze hairline above */}
-        <mesh position={[-1.5, 0.75, 0]}>
-          <planeGeometry args={[0.6, 0.008]} />
+        <mesh position={[-1.5, 0.86, 0]}>
+          <planeGeometry args={[0.72, 0.012]} />
           <meshBasicMaterial color="#8a6b3a" />
         </mesh>
 
         {/* Mono label */}
         <Text
-          position={[-1.5, 0.55, 0]}
-          fontSize={0.07}
-          color="#8a6b3a"
+          position={[-1.5, 0.62, 0]}
+          fontSize={0.075}
+          color="#b69a62"
           anchorX="left"
           anchorY="middle"
-          letterSpacing={0.3}
+          letterSpacing={0.34}
         >
           ABOUT
         </Text>
 
         {/* Serif heading */}
         <Text
-          position={[-1.5, 0.25, 0]}
-          fontSize={0.18}
-          color="#ddd6c4"
+          position={[-1.5, 0.28, 0]}
+          fontSize={0.205}
+          color="#f0eadb"
           anchorX="left"
           anchorY="middle"
           maxWidth={2.6}
@@ -227,8 +257,8 @@ export function AboutWall({
         {/* Bio paragraph */}
         <Text
           position={[-1.5, -0.5, 0]}
-          fontSize={0.075}
-          color="#b8ad95"
+          fontSize={0.082}
+          color="#c9bea4"
           anchorX="left"
           anchorY="top"
           maxWidth={2.8}
@@ -240,11 +270,11 @@ export function AboutWall({
         {/* Location footer */}
         <Text
           position={[-1.5, -1.55, 0]}
-          fontSize={0.06}
-          color="#8a6b3a"
+          fontSize={0.062}
+          color="#b69a62"
           anchorX="left"
           anchorY="middle"
-          letterSpacing={0.15}
+          letterSpacing={0.18}
         >
           {location.toUpperCase()}
         </Text>
@@ -262,27 +292,27 @@ export function AboutWall({
       {/* Broad wash across the wall */}
       <pointLight
         position={[0, 1.6, 1.6]}
-        intensity={25}
+        intensity={34}
         distance={10}
-        decay={1.6}
+        decay={1.45}
         color="#fff4dc"
       />
 
       {/* Focused light on the portrait */}
       <pointLight
         position={[-3.2, 2.2, 1.8]}
-        intensity={8}
-        distance={4}
-        decay={1.5}
+        intensity={14}
+        distance={5}
+        decay={1.35}
         color="#fff4dc"
       />
 
       {/* Soft light on the bio text */}
       <pointLight
         position={[3.2, 1.8, 1.8]}
-        intensity={8}
-        distance={5}
-        decay={1.5}
+        intensity={12}
+        distance={5.5}
+        decay={1.4}
         color="#fff4dc"
       />
     </group>
