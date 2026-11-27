@@ -13,7 +13,7 @@ const CEILING = "#1a1815";
 function Spot({
   position,
   target,
-  intensity = 55,
+  intensity = 58,
   angle = 0.5,
 }: {
   position: [number, number, number];
@@ -42,7 +42,7 @@ function Spot({
         decay={1.6}
         color="#fff4dc"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[512, 512]}
         shadow-bias={-0.0003}
       />
     </>
@@ -209,31 +209,31 @@ export function Museum() {
 
       {/* ============ LIGHTING ============ */}
 
-      {/* Global ambient — brighter than before so nothing is pitch black */}
-      <ambientLight intensity={0.35} color="#c9bda0" />
-      <hemisphereLight args={["#4a4232", "#0f0d0a", 0.45]} />
+      {/* Warm ambient fill keeps the stonework readable between spot pools. */}
+      <ambientLight intensity={0.5} color="#d9c9a8" />
+      <hemisphereLight args={["#655943", "#17130f", 0.6]} />
 
-      {/* Center overhead — a bit stronger */}
+      {/* Soft center bounce */}
       <pointLight
-        position={[0, 4.5, 0]}
+        position={[0, 3.8, 0]}
         intensity={28}
         distance={16}
         decay={2}
         color="#fff4dc"
       />
 
-      {/* Corner fills — soften the room, keep dark corners still dark */}
+      {/* Corner fills balance the lighting without flattening the gallery. */}
       {([
-        [-6, 4.5, -6],
-        [6, 4.5, -6],
-        [-6, 4.5, 6],
-        [6, 4.5, 6],
+        [-6, 3.8, -6],
+        [6, 3.8, -6],
+        [-6, 3.8, 6],
+        [6, 3.8, 6],
       ] as [number, number, number][]).map((p, i) => (
         <pointLight
           key={i}
           position={p}
-          intensity={10}
-          distance={12}
+          intensity={12}
+          distance={13}
           decay={2}
           color="#fff4dc"
         />
@@ -253,13 +253,6 @@ export function Museum() {
               4.5,
               project.position[2] + (project.position[2] > 0 ? -1.6 : 1.6),
             ];
-
-        // Label is 0.45 above the painting's top edge in Painting.tsx
-        const labelPos: [number, number, number] = [
-          project.position[0],
-          project.position[1] + project.size[1] / 2 + 0.45,
-          project.position[2],
-        ];
 
         return (
           <group key={`spot-${i}`}>
@@ -291,24 +284,12 @@ export function Museum() {
                 project.position[2] +
                   (Math.abs(project.position[2]) > 5 ? 1.5 : 0),
               ]}
-              intensity={7}
+              intensity={8}
               distance={4}
               decay={1.5}
               color="#fff4dc"
             />
 
-            {/* Dedicated tiny light on the label so the title is readable */}
-            <pointLight
-              position={[
-                labelPos[0],
-                labelPos[1] + 0.35,
-                labelPos[2] + (Math.abs(labelPos[2]) > 5 ? 0.35 : 0),
-              ]}
-              intensity={3}
-              distance={1.6}
-              decay={1.4}
-              color="#fff8e8"
-            />
           </group>
         );
       })}

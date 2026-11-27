@@ -13,11 +13,15 @@ const SPEED = 4.2;
 const RUN_MULT = 1.7;
 const EYE_HEIGHT = 1.7;
 const SCULPTURE_RADIUS = 2.0;
+const UP = new THREE.Vector3(0, 1, 0);
 
 export function Player({ bounds = 9.2 }: { bounds?: number }) {
   const { camera, gl } = useThree();
   const isTouchDevice = useTouchDevice();
   const velocity = useRef(new THREE.Vector3());
+  const forward = useRef(new THREE.Vector3());
+  const right = useRef(new THREE.Vector3());
+  const direction = useRef(new THREE.Vector3());
   const bobT = useRef(0);
 
   const paused = useMuseumStore((s) => s.paused);
@@ -93,20 +97,20 @@ export function Player({ bounds = 9.2 }: { bounds?: number }) {
 
     const frameDelta = Math.min(delta, 0.05);
 
-    const forward = new THREE.Vector3();
-    camera.getWorldDirection(forward);
-    forward.y = 0;
-    forward.normalize();
+    const forwardDirection = forward.current;
+    camera.getWorldDirection(forwardDirection);
+    forwardDirection.y = 0;
+    forwardDirection.normalize();
 
-    const right = new THREE.Vector3()
-      .crossVectors(forward, new THREE.Vector3(0, 1, 0))
+    const rightDirection = right.current
+      .crossVectors(forwardDirection, UP)
       .normalize();
 
-    const dir = new THREE.Vector3();
-    if (keys["KeyW"] || keys["ArrowUp"]) dir.add(forward);
-    if (keys["KeyS"] || keys["ArrowDown"]) dir.sub(forward);
-    if (keys["KeyD"] || keys["ArrowRight"]) dir.add(right);
-    if (keys["KeyA"] || keys["ArrowLeft"]) dir.sub(right);
+    const dir = direction.current.set(0, 0, 0);
+    if (keys["KeyW"] || keys["ArrowUp"]) dir.add(forwardDirection);
+    if (keys["KeyS"] || keys["ArrowDown"]) dir.sub(forwardDirection);
+    if (keys["KeyD"] || keys["ArrowRight"]) dir.add(rightDirection);
+    if (keys["KeyA"] || keys["ArrowLeft"]) dir.sub(rightDirection);
 
     const running = keys["ShiftLeft"] || keys["ShiftRight"];
     const speed = SPEED * (running ? RUN_MULT : 1);
@@ -116,7 +120,7 @@ export function Player({ bounds = 9.2 }: { bounds?: number }) {
       velocity.current.lerp(dir, 1 - Math.exp(-12 * frameDelta));
       bobT.current += frameDelta * (running ? 16 : 11);
     } else {
-      velocity.current.lerp(new THREE.Vector3(0, 0, 0), 1 - Math.exp(-10 * frameDelta));
+      velocity.current.multiplyScalar(Math.exp(-10 * frameDelta));
     }
 
     camera.position.x += velocity.current.x;

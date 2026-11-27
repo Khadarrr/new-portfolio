@@ -5,17 +5,19 @@ import { useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
 import * as THREE from "three";
 
-function makeFlowingLoop(rotation: THREE.Euler, phase: number) {
-  const points = Array.from({ length: 28 }, (_, index) => {
-    const angle = (index / 28) * Math.PI * 2;
+function makeRisingArc(phase: number, reach: number, height: number) {
+  const points = Array.from({ length: 36 }, (_, index) => {
+    const t = index / 35;
+    const angle = phase + t * 0.82;
+    const radius = 0.2 + reach * Math.sin(Math.PI * t) ** 0.82;
     return new THREE.Vector3(
-      Math.cos(angle) * 0.68,
-      Math.sin(angle) * 0.42,
-      Math.sin(angle * 2 + phase) * 0.16
-    ).applyEuler(rotation);
+      Math.cos(angle) * radius,
+      -0.86 + height * t + Math.sin(Math.PI * t) * 0.12,
+      Math.sin(angle) * radius
+    );
   });
-  const curve = new THREE.CatmullRomCurve3(points, true, "catmullrom", 0.35);
-  return new THREE.TubeGeometry(curve, 160, 0.052, 14, true);
+  const curve = new THREE.CatmullRomCurve3(points, false, "catmullrom", 0.45);
+  return new THREE.TubeGeometry(curve, 160, 0.062, 16, false);
 }
 
 export function Sculpture({ name = "YOUR NAME" }: { name?: string }) {
@@ -23,11 +25,17 @@ export function Sculpture({ name = "YOUR NAME" }: { name?: string }) {
   const coreRef = useRef<THREE.Mesh>(null);
   const elapsedRef = useRef(0);
   const reduceMotionRef = useRef(false);
-  const loops = useMemo(
+  const arcs = useMemo(
     () => [
-      makeFlowingLoop(new THREE.Euler(0.18, 0, 0.08), 0),
-      makeFlowingLoop(new THREE.Euler(1.05, 0.48, 0.5), 1.4),
-      makeFlowingLoop(new THREE.Euler(0.55, -0.92, 1.08), 2.8),
+      { geometry: makeRisingArc(0, 0.82, 1.9), color: "#d4ad67" },
+      {
+        geometry: makeRisingArc((Math.PI * 2) / 3, 0.68, 1.72),
+        color: "#e7dcc3",
+      },
+      {
+        geometry: makeRisingArc((Math.PI * 4) / 3, 0.78, 1.82),
+        color: "#9f7842",
+      },
     ],
     []
   );
@@ -81,7 +89,7 @@ export function Sculpture({ name = "YOUR NAME" }: { name?: string }) {
         <cylinderGeometry args={[1.13, 1.13, 0.025, 96]} />
         <meshStandardMaterial color="#a7864c" roughness={0.27} metalness={0.78} />
       </mesh>
-      <mesh position={[0, -0.66, 0]} castShadow receiveShadow>
+      <mesh position={[0, -0.66, 0]}>
         <cylinderGeometry args={[0.72, 0.88, 0.48, 96]} />
         <meshStandardMaterial color="#ded5c0" roughness={0.38} metalness={0.06} />
       </mesh>
@@ -94,43 +102,43 @@ export function Sculpture({ name = "YOUR NAME" }: { name?: string }) {
         <meshStandardMaterial color="#eee6d4" roughness={0.34} metalness={0.08} />
       </mesh>
 
-      {/* A suspended woven form: three uninterrupted, softly turning ribbons */}
+      {/* Three rising metal arcs frame a luminous floating core. */}
       <group ref={sculptureRef}>
-        {loops.map((geometry, index) => (
-          <mesh key={index} geometry={geometry} castShadow>
+        {arcs.map(({ geometry, color }, index) => (
+          <mesh key={index} geometry={geometry}>
             <meshStandardMaterial
-              color={["#d2ad63", "#f0dfb8", "#9d7840"][index]}
-              metalness={index === 1 ? 0.72 : 0.88}
-              roughness={index === 1 ? 0.22 : 0.19}
-              emissive={index === 1 ? "#4c3820" : "#49320d"}
-              emissiveIntensity={0.09}
+              color={color}
+              metalness={0.58}
+              roughness={0.25}
+              emissive={index === 1 ? "#433821" : "#573a15"}
+              emissiveIntensity={0.1}
             />
           </mesh>
         ))}
 
         <mesh ref={coreRef}>
-          <icosahedronGeometry args={[0.2, 4]} />
+          <sphereGeometry args={[0.34, 48, 40]} />
           <meshPhysicalMaterial
-            color="#f0d99e"
-            metalness={0.38}
-            roughness={0.16}
+            color="#e9c77f"
+            metalness={0.34}
+            roughness={0.2}
             clearcoat={1}
-            clearcoatRoughness={0.08}
-            emissive="#a66c20"
-            emissiveIntensity={0.18}
+            clearcoatRoughness={0.14}
+            emissive="#b47b2b"
+            emissiveIntensity={0.2}
           />
         </mesh>
         <pointLight position={[0, 0, 0]} intensity={1.6} distance={2.2} color="#f4d28d" />
       </group>
 
       {/* Discreet engraved exhibit plaque */}
-      <group position={[0, -0.77, 0.76]}>
+      <group position={[0, -0.77, 0.91]}>
         <mesh>
-          <planeGeometry args={[1.22, 0.22]} />
+          <planeGeometry args={[1, 0.22]} />
           <meshStandardMaterial color="#25231e" roughness={0.35} metalness={0.3} />
         </mesh>
         <mesh position={[0, 0.103, 0.004]}>
-          <planeGeometry args={[1.16, 0.006]} />
+          <planeGeometry args={[0.94, 0.006]} />
           <meshBasicMaterial color="#b3975c" />
         </mesh>
         <Text
@@ -164,7 +172,7 @@ export function Sculpture({ name = "YOUR NAME" }: { name?: string }) {
         decay={2}
         color="#fff4d8"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0002}
       />
       <pointLight

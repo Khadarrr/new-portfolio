@@ -28,7 +28,7 @@ export default function Home() {
       <Canvas
         camera={{ position: [0, 1.7, 7], fov: 72, near: 0.1, far: 60 }}
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
