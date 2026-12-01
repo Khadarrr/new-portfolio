@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Khadar Hashi — Creative Developer",
+  title: "Khadar Hashi — Developer",
   description:
     "An interactive 3D portfolio featuring selected web, AI, and creative development projects.",
   keywords: ["Creative developer", "3D portfolio", "Next.js", "Three.js", "Khadar Hashi"],
